@@ -28,3 +28,5 @@ GitDoc (`vsls-contrib.gitdoc`) uses VS Code's existing GitHub sign-in. Automatic
 The settings are in `.vscode/settings.json`, which is excluded locally through `.git/info/exclude`. They do not enable automation for your teammates or for your other projects.
 
 The existing `container_sample.py` and the repository's earlier history are retained.
+
+Automatic sync only runs while this folder is open in VS Code.
