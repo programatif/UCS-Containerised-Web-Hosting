@@ -1,0 +1,14 @@
+services:
+  site:
+    image: ucs-hosting-python:3.13-gunicorn27-r1
+    entrypoint: ["/usr/local/bin/gunicorn", "--config", "/dev/null", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "2", "app:application"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    healthcheck:
+      test: ["CMD", "python", "-I", "-c", "import socket; socket.create_connection(('127.0.0.1',8080),1).close()"]
+      interval: 10s
+      start_interval: 1s
+      start_period: 20s
+      timeout: 2s
+      retries: 3

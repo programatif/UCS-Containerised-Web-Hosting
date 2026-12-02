@@ -1,0 +1,17 @@
+services:
+  site:
+    image: php:8.4-apache@sha256:20da4cbf0dbb1b1951a3f88b2fb16a8272dd42c8a02901e7454bfa6151734402
+    entrypoint: ["/usr/sbin/apache2", "-f", "/etc/ucs/apache.conf", "-DFOREGROUND"]
+    volumes:
+      - type: bind
+        source: "${config}/apache.conf"
+        target: /etc/ucs/apache.conf
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',8080) ? 0 : 1);"]
+      interval: 10s
+      start_interval: 1s
+      start_period: 20s
+      timeout: 2s
+      retries: 3

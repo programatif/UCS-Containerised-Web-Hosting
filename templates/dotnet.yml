@@ -1,0 +1,15 @@
+services:
+  site:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0@sha256:12b1135f5f8b3c0a214f2a680ff2033dff4f684f445d6c697d9524ceeb303586
+    entrypoint: ["/usr/bin/dotnet", "App.dll"]
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOTNET_EnableDiagnostics: "0"
+      HOME: /tmp
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      start_interval: 1s
+      start_period: 20s
+      timeout: 2s
+      retries: 3

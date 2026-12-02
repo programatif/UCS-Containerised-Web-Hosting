@@ -1,0 +1,17 @@
+services:
+  site:
+    image: nginx:stable-alpine@sha256:3bc3836dc0be3b811f238210360bf8e7ca8a2d0effdae46160bf1f3578710051
+    entrypoint: ["/usr/sbin/nginx", "-c", "/etc/ucs/nginx.conf", "-g", "daemon off;"]
+    volumes:
+      - type: bind
+        source: "${config}/nginx.conf"
+        target: /etc/ucs/nginx.conf
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "-w", "1", "127.0.0.1", "8080"]
+      interval: 10s
+      start_interval: 1s
+      start_period: 20s
+      timeout: 2s
+      retries: 3

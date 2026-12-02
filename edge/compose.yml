@@ -1,0 +1,50 @@
+# The proxy reads local route files and listens on the operator's loopback port.
+name: "${project}"
+services:
+  proxy:
+    image: traefik:v3@sha256:a6c0194dda77bcb804824580f36fa7edc56e315b1acfe933366c8b52844a78a4
+    container_name: "${edge}"
+    pull_policy: never
+    command:
+      - "--entrypoints.sites.address=:8080"
+      - "--providers.file.directory=/routes"
+      - "--providers.file.watch=true"
+      - "--api=false"
+      - "--global.checknewversion=false"
+      - "--global.sendanonymoususage=false"
+      - "--log.level=ERROR"
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=8m"]
+    labels:
+      org.ucs.hosting.state: "${state}"
+      org.ucs.hosting.instance: "${instance}"
+      org.ucs.hosting.kind: edge
+    ports:
+      - target: 8080
+        published: "${edge_port}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: "${routes}"
+        target: /routes
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [ingress]
+    mem_limit: 128m
+    pids_limit: 64
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+networks:
+  ingress:
+    name: "${ingress}"
+    driver: bridge
+    labels:
+      org.ucs.hosting.state: "${state}"
+      org.ucs.hosting.instance: "${instance}"
+      org.ucs.hosting.kind: ingress

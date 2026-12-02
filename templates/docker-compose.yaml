@@ -1,0 +1,71 @@
+# Operator template. The backend fills these fields and adds one approved stack.
+name: "${project}"
+services:
+  site:
+    container_name: "${site}"
+    pull_policy: never
+    restart: "on-failure:3"
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    cpus: "${cpus}"
+    mem_limit: "${memory_mb}m"
+    memswap_limit: "${memory_mb}m"
+    pids_limit: 64
+    init: true
+    # Keep Docker's optional client proxy settings out of tenant workloads.
+    environment:
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      FTP_PROXY: ""
+      ALL_PROXY: ""
+      NO_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      ftp_proxy: ""
+      all_proxy: ""
+      no_proxy: ""
+    dns: ["127.0.0.1"]
+    ulimits:
+      nofile: {soft: 256, hard: 256}
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+    shm_size: 8m
+    working_dir: /srv/site
+    volumes:
+      - type: bind
+        source: "${source}"
+        target: /srv/site
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [tenant]
+    labels:
+      org.ucs.hosting.state: "${state}"
+      org.ucs.hosting.instance: "${instance}"
+      org.ucs.hosting.kind: site
+      org.ucs.hosting.key: "${key}"
+      org.ucs.hosting.user: "${user_id}"
+      org.ucs.hosting.container: "${container_id}"
+      traefik.enable: "true"
+      traefik.docker.network: "${network}"
+      traefik.http.routers.${site}.rule: "Host(`${hostname}`)"
+      traefik.http.routers.${site}.entrypoints: sites
+      traefik.http.routers.${site}.service: "${site}"
+      traefik.http.services.${site}.loadbalancer.server.port: "8080"
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+networks:
+  tenant:
+    name: "${network}"
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    labels:
+      org.ucs.hosting.state: "${state}"
+      org.ucs.hosting.instance: "${instance}"
+      org.ucs.hosting.kind: tenant
+      org.ucs.hosting.key: "${key}"
+      org.ucs.hosting.user: "${user_id}"
+      org.ucs.hosting.container: "${container_id}"
