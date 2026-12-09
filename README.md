@@ -2,7 +2,11 @@
 
 This Python service gives the university’s trusted application an HTTP API for Docker containers. Send a student ID to provision a directory. Create a container under that ID, choose a supported stack, and manage its settings and files through the same API. The editable [Backend Implementation Plan](docs/Backend%20Implementation%20Plan.docx) 
 
-## First run on Mac or Linux
+## Run in Docker on an Ubuntu VM
+
+With Docker Engine and Docker Compose installed, run `docker compose up -d --build` from this folder. The controller image includes Python and its dependencies. See [Ubuntu Docker setup](docs/Ubuntu%20Docker.md) for startup checks, persistent storage, client commands and accessing the VM from your laptop.
+
+## First run directly on Mac or Linux
 
 Use Python 3.11 or later, Docker Engine 28 or later and Docker Compose 2.30 or later. Docker Desktop provides the engine and Compose on a Mac. The operator must be able to access a local Unix Docker socket.
 
