@@ -138,3 +138,9 @@ docker compose exec backend python manage.py edge-stop
 ```
 
 Restarting the controller starts its proxy again. It does not automatically start student sites you explicitly stopped. Persistent storage is retained by all the commands above.
+
+## Verification on 9 December 2026
+
+The image built successfully for Linux ARM64 and AMD64. The existing test suite ran inside the ARM64 Linux controller container with Docker integration enabled: **51 passed, none skipped**, covering all four hosted stacks. The AMD64 image also passed its Python import check. The packaged Docker CLI/Buildx built the approved Python workload image successfully.
+
+A separate deployment check exercised the Compose entrypoint, API authentication, website creation and file upload. Recreating the controller retained the API key, website URL, active file revision and uploaded contents; stopping and starting the site also passed. The two pre-existing Docker containers kept their original IDs, start times and restart counts. This was tested locally through Docker Desktop's Linux engine; the user's Ubuntu VM was not accessed.
