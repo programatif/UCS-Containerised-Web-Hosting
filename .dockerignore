@@ -1,0 +1,25 @@
+# Send only runtime sources to Docker; never send the local environment or key.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!manage.py
+!client.py
+!hosting/
+!hosting/*.py
+!templates/
+!templates/**
+!edge/
+!edge/compose.yml
+!starters/
+!starters/**
+!docker/
+!docker/entrypoint.sh
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx

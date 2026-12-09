@@ -1,0 +1,46 @@
+name: ucs-container-backend
+
+services:
+  backend:
+    build: .
+    image: ucs-container-backend:local
+    # Linux host networking preserves the API's existing loopback-only binding.
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    working_dir: ${UCS_DOCKER_DATA_DIR:-/var/lib/ucs-container-backend-docker}/app
+    environment:
+      DOCKER_HOST: unix:///var/run/docker.sock
+      UCS_DOCKER_DATA_DIR: ${UCS_DOCKER_DATA_DIR:-/var/lib/ucs-container-backend-docker}
+      UCS_STATE_DIR: ${UCS_DOCKER_DATA_DIR:-/var/lib/ucs-container-backend-docker}/state
+      UCS_API_PORT: ${UCS_API_PORT:-5060}
+      UCS_EDGE_PORT: ${UCS_EDGE_PORT:-8090}
+      UCS_SITE_DOMAIN: ${UCS_SITE_DOMAIN:-localhost}
+      UCS_MAX_CONTAINERS: ${UCS_MAX_CONTAINERS:-3}
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+      # Identical source and target paths are required by the host Docker daemon.
+      - type: bind
+        source: ${UCS_DOCKER_DATA_DIR:-/var/lib/ucs-container-backend-docker}
+        target: ${UCS_DOCKER_DATA_DIR:-/var/lib/ucs-container-backend-docker}
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, os, urllib.request; url = 'http://127.0.0.1:' + os.environ['UCS_API_PORT'] + '/health'; opener = urllib.request.build_opener(urllib.request.ProxyHandler({})); assert json.load(opener.open(url, timeout=3)) == {'status': 'ok'}"
+      interval: 15s
+      timeout: 5s
+      start_period: 10m
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
