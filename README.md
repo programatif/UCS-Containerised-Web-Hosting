@@ -1,6 +1,6 @@
 # UCS container backend
 
-This Python service gives the university’s trusted application an HTTP API for Docker containers. Send a student ID to provision a directory. Create a container under that ID, choose a supported stack, and manage its settings and files through the same API. The editable [Backend Implementation Plan](docs/Backend%20Implementation%20Plan.docx) lists Arian’s nine priorities in order.
+This Python service gives the university’s trusted application an HTTP API for Docker containers. Send a student ID to provision a directory. Create a container under that ID, choose a supported stack, and manage its settings and files through the same API. The editable [Backend Implementation Plan](docs/Backend%20Implementation%20Plan.docx) 
 
 ## First run on Mac or Linux
 
