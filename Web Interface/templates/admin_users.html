@@ -76,37 +76,12 @@
 
             <div class="form-control">
                 <label class="label" for="role"><span class="label-text font-bold">Roles</span></label>
-                <select name="role" id="role">
+                <select class="select" name="role" id="role">
                     {% for role in roles %}
                     <option value="{{ role.ID }}">{{ role.RoleName }}</option>
                     {% endfor %}
                 </select>
-                <!-- <input type="password" name="password" class="input input-bordered" required> -->
             </div>
-
-            <!-- <div class="divider text-xs opacity-40 uppercase hidden">Resource Quotas</div>
-
-            <div class="grid grid-cols-2 gap-4 hidden">
-                <div class="form-control">
-                    <label class="label"><span class="label-text">Max Containers</span></label>
-                    <input type="number" name="max_containers" class="input input-bordered" value="10" required>
-                </div>
-                <div class="form-control" style="display: none;">
-                    <label class="label"><span class="label-text">Max CPUs</span></label>
-                    <input type="number" step="0.1" name="max_cpus" class="input input-bordered" value="1.0" required>
-                </div>
-            </div>
-
-            <div class="form-control" style="display: none;">
-                <label class="label"><span class="label-text">Max RAM (MB)</span></label>
-                <select name="max_ram_mb" class="select select-bordered w-full">
-                    <option value="256">256 MB</option>
-                    <option value="512" selected>512 MB</option>
-                    <option value="1024">1024 MB (1GB)</option>
-                    <option value="2048">2048 MB (2GB)</option>
-                    <option value="4096">4096 MB (4GB)</option>
-                </select>
-            </div> -->
 
             <div class="modal-action">
                 <button type="button" onclick="user_modal.close()" class="btn btn-ghost">Cancel</button>
@@ -195,13 +170,9 @@
 </dialog>
 
 <script>
-    function openEditModal(id, username, fullName, containers, cpus, ram) {
+    function openEditModal(id, username) {
         document.getElementById('edit_user_form').action = "/admin/users/update/" + id;
         document.getElementById('edit_username_label').innerText = username;
-        document.getElementById('edit_full_name').value = username;
-        document.getElementById('edit_max_containers').value = containers;
-        document.getElementById('edit_max_cpus').value = cpus;
-        document.getElementById('edit_max_ram').value = ram;
         edit_user_modal.showModal();
     }
 
@@ -211,19 +182,19 @@
         delete_modal.showModal();
     }
 
-    function openEditModal(id, username, fullName, containers, cpus, ram) {
-        // Set form action URL dynamically
-        document.getElementById('edit_user_form').action = "/admin/users/update/" + id;
+    // function openEditModal(id, username, fullName, containers, cpus, ram) {
+    //     // Set form action URL dynamically
+    //     document.getElementById('edit_user_form').action = "/admin/users/update/" + id;
 
-        // Fill fields
-        document.getElementById('edit_display_username').innerText = username;
-        document.getElementById('edit_username').value = username;
-        document.getElementById('edit_max_containers').value = containers;
-        document.getElementById('edit_max_cpus').value = cpus;
-        document.getElementById('edit_max_ram').value = ram;
+    //     // Fill fields
+    //     document.getElementById('edit_display_username').innerText = username;
+    //     document.getElementById('edit_username').value = username;
+    //     document.getElementById('edit_max_containers').value = containers;
+    //     document.getElementById('edit_max_cpus').value = cpus;
+    //     document.getElementById('edit_max_ram').value = ram;
 
-        edit_user_modal.showModal();
-    }
+    //     edit_user_modal.showModal();
+    // }
 </script>
 
 {% endblock %}
