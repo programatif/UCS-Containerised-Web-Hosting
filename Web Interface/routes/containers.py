@@ -1,5 +1,5 @@
 from flask import Flask, render_template, url_for, request, jsonify, redirect, Blueprint, session, sessions, flash
-from models import DB, user
+from database.models import DB, user
 
 dash_bp = Blueprint("dash", __name__)
 current_user = {}
