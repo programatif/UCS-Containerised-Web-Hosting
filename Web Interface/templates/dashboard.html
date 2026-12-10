@@ -13,7 +13,7 @@
 <div class="bg-base-100 rounded-3xl shadow-sm border border-base-300 overflow-hidden">
     <div class="p-6 flex justify-between items-center border-b border-base-200">
         <h3 class="font-bold text-lg">Active Services</h3>
-        <span class="badge badge-neutral p-3">{{ containers|length }}/{{ max_containers }} Deployments</span>
+        <span class="badge badge-neutral p-3">{{ containers|length }}/{{ session['user_role_maxContainers'] }} Deployments</span>
     </div>
     <table class="table w-full">
         <thead>

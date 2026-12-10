@@ -41,7 +41,10 @@ def login():
                 session['user_id'] = checkuser.ID
                 session['user_name'] = username
                 session['user_role'] = checkuser.roleID
-                print(checkuser.role)
+                session['user_role_name'] = checkuser.role.RoleName
+                session['user_role_admin'] = checkuser.role.IsAdmin
+                session['user_role_dev'] = checkuser.role.IsDev
+                session['user_role_maxContainers'] = checkuser.role.MaxContainers
                 return redirect(url_for("containers.dashboard")) # success, sends logged in user to their dashboard
             else:
                 flash("invalid password")
@@ -67,7 +70,7 @@ def change_password():
             return redirect(url_for("auth.login"))
         oldpass = request.form.get("current_password", None)
         newpass = request.form.get("new_password", None)
-        reppass = request.form.get("password", None)
+        reppass = request.form.get("repeat_password", None)
         
         checkuser = user.query.filter_by(username = session['user_name']).first()
         
@@ -80,6 +83,7 @@ def change_password():
             return redirect(url_for("auth.change_password"))
         else:
             checkuser.setpassword(newpass)
+            DB.session.commit()
         
         flash("Password changed successfully!")
         return redirect(url_for("auth.change_password"))
