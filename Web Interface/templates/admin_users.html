@@ -48,7 +48,7 @@
                     <td class="flex gap-2 ">
                         <button onclick="resetPassword({{ user.ID }}, '{{ user.username }}')"
                             class="btn btn-ghost btn-xs text-success {% if session['user_id'] == user.ID %} disabled {% endif %}">
-                            <i data-lucide="rectangle-ellipsis" size="14"></i>
+                            <i data-lucide="rotate-ccw-key" size="14"></i>
                         </button>
                         <button onclick="openEditModal({{ user.ID }}, '{{ user.username }}', {{user.role.ID}})"
                             class="btn btn-ghost btn-xs text-info {% if session['user_id'] == user.ID %} disabled {% endif %}">
@@ -126,8 +126,8 @@
 
 
 <dialog id="delete_modal" class="modal">
-    <div class="modal-box border-2 border-error/20">
-        <h3 class="font-black text-lg text-error">Confirm Deletion</h3>
+    <div class="modal-box border-2 border-primary/20">
+        <h3 class="font-black text-lg text-secondary">Confirm Deletion</h3>
         <p class="py-4">Are you sure you want to delete <span id="delete_username_label" class="font-bold"></span>? This
             action cannot be undone. All associated containers will be destroyed.</p>
 
@@ -141,11 +141,14 @@
 </dialog>
 
 <dialog id="reset_password_modal" class="modal">
-    <div class="modal-box border-2 border-primary/20">
+    <div class="modal-box border-2 ">
         <h3 class="font-black text-lg text-primary">Confirm Password Reset</h3>
         <p class="py-4">Are you sure you want to reset password for <span id="confirm_reset_password_label"
                 class="font-bold"></span>? This
-            action cannot be undone. The user will need to reset their password on next login. Their new password is: {{
+            action cannot be undone. The user will need to reset their password on next login.</p>
+
+        <br>
+        <p>Their new password is: {{
             default_password }}</p>
 
         <form id="reset_password_form" method="POST">
