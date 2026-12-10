@@ -88,3 +88,70 @@ def delete_user(id):
     return redirect(url_for("admin.view_users"))
 
 # roles
+
+@admin_bp.route("/roles")
+@admin_required
+def view_roles():
+    allroles = role.query.all()
+    return render_template("admin_roles.html", roles = allroles, default_password = default_password)
+
+@admin_bp.route("/roles/create", methods=["POST"])
+@admin_required
+def create_role():
+    try:
+        name_input = request.form.get("RoleName")
+        max_containers = request.form.get("MaxContainers")
+        isAdmin = request.form.get("IsAdmin") == "true"
+        isDev = request.form.get("IsDev") == "true"
+        
+        if name_input.strip() == '' or name_input == None:
+            flash("Role name input was blank, idiot", 'error')
+            return redirect(url_for("admin.view_roles"))
+        
+        new_role = role(RoleName = name_input, MaxContainers = max_containers, IsAdmin = isAdmin, IsDev = isDev)
+
+        DB.session.add(new_role)
+        DB.session.commit()
+        flash(f"Role  '{new_role.RoleName}'  created successfully!", 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for("admin.view_roles"))
+
+@admin_bp.route("/roles/edit/<id>", methods=["POST"])
+@admin_required
+def edit_role(id):
+    try:
+        name_input = request.form.get("RoleName")
+        max_containers = request.form.get("MaxContainers")
+        isAdmin = request.form.get("IsAdmin") == "true"
+        isDev = request.form.get("IsDev") == "true"
+        
+        edit_role = role.query.filter_by(ID = id).first()
+        
+        if name_input.strip() == '' or name_input == None:
+            flash("Role name input was blank, idiot", 'error')
+            return redirect(url_for("admin.view_roles"))
+        
+        edit_role.RoleName = name_input
+        edit_role.MaxContainers = max_containers
+        edit_role.IsAdmin = isAdmin
+        edit_role.IsDev = isDev
+        
+        DB.session.commit()
+        flash(f"Role  '{edit_role.RoleName}'  edited successfully!", 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for("admin.view_roles"))
+
+@admin_bp.route("/roles/delete/<id>", methods=["POST"])
+@admin_required
+def delete_role(id):
+    try:
+        delete_role = role.query.filter_by(ID = id).first()
+        
+        DB.session.delete(delete_role)
+        DB.session.commit()
+        flash(f"Role  '{delete_role.RoleName}'  destroyed successfully!", 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for("admin.view_roles"))

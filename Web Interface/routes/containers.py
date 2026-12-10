@@ -16,9 +16,17 @@ def dashboard():
     return render_template("dashboard.html", current_user = current_user)
 
 @containers_bp.route("/<id>/files")
+@login_required
 def container_files(id: int):
     return id
 
 @containers_bp.route("/<id>/log")
+@login_required
 def container_log(id: int):
     return id
+
+@containers_bp.route("/create", methods=["POST", "GET"])
+@login_required
+def container_create():
+    if request.method == "GET":
+        return render_template("deploy.html")
