@@ -44,7 +44,7 @@
                             {{ user.role.RoleName }}
                         </span>
                     </td>
-                    <td class="font-mono text-sm">{{ user.role.MaxConainers}}</td>
+                    <td class="font-mono text-sm">/{{ user.role.MaxContainers}}</td>
                     <td class="flex gap-2">
                         <button
                             onclick="openEditModal({{ user.ID }}, '{{ user.username }}', '{{ user.username or '' }}', {{ user.role.MaxContainers }}, {{ user.max_cpus || user.ID }}, {{ user.max_ram_mb || user.ID }})"
