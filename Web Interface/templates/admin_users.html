@@ -46,8 +46,8 @@
                     </td>
                     <td class="font-mono text-sm">/{{ user.role.MaxContainers}}</td>
                     <td class="flex gap-2 ">
-                        <button onclick="resetPassword({{ user.ID }})"
-                            class="btn btn-ghost btn-xs text-success {% if session['user_id'] == {{ user.ID }} %} disabled {% endif %}">
+                        <button onclick="resetPassword({{ user.ID }}, '{{ user.username }}')"
+                            class="btn btn-ghost btn-xs text-success {% if session['user_id'] == user.ID %} disabled {% endif %}">
                             <i data-lucide="rectangle-ellipsis" size="14"></i>
                         </button>
                         <button onclick="openEditModal({{ user.ID }}, '{{ user.username }}')"
@@ -104,7 +104,7 @@
 
             <div class="form-control">
                 <label class="label"><span class="label-text font-bold">Username</span></label>
-                <input type="text" name="username" id="edit_username" class="input input-bordered">
+                <input type="text" name="username" id="edit_username_label" class="input input-bordered">
             </div>
 
             <div class="form-control">
