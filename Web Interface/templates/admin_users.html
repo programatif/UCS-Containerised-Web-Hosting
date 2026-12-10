@@ -45,9 +45,9 @@
                         </span>
                     </td>
                     <td class="font-mono text-sm">/{{ user.role.MaxContainers}}</td>
-                    <td class="flex gap-2">
+                    <td class="flex gap-2 {% if session['user_id'] == user.ID %} disabled {% endif %}">
                         <button
-                            onclick="openEditModal({{ user.ID }}, '{{ user.username }}', '{{ user.username or '' }}', {{ user.role.MaxContainers }}, {{ user.max_cpus || user.ID }}, {{ user.max_ram_mb || user.ID }})"
+                            onclick="openEditModal({{ user.ID }}, '{{ user.username }}', '{{ user.username or '' }}', {{ user.role.MaxContainers }}, {{ user.max_cpus or user.ID }}, {{ user.max_ram_mb or user.ID }})"
                             class="btn btn-ghost btn-xs text-info">
                             <i data-lucide="edit-3" size="14"></i>
                         </button>
@@ -75,16 +75,21 @@
             </div>
 
             <div class="form-control">
-                <label class="label"><span class="label-text font-bold">Password</span></label>
-                <input type="password" name="password" class="input input-bordered" required>
+                <label class="label" for="role"><span class="label-text font-bold">Roles</span></label>
+                <select name="role" id="role">
+                    {% for role in roles %}
+                    <option value="{{ role.ID }}">{{ role.RoleName }}</option>
+                    {% endfor %}
+                </select>
+                <!-- <input type="password" name="password" class="input input-bordered" required> -->
             </div>
 
-            <div class="divider text-xs opacity-40 uppercase">Resource Quotas</div>
+            <!-- <div class="divider text-xs opacity-40 uppercase hidden">Resource Quotas</div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-4 hidden">
                 <div class="form-control">
                     <label class="label"><span class="label-text">Max Containers</span></label>
-                    <input type="number" name="max_containers" class="input input-bordered" value="5" required>
+                    <input type="number" name="max_containers" class="input input-bordered" value="10" required>
                 </div>
                 <div class="form-control" style="display: none;">
                     <label class="label"><span class="label-text">Max CPUs</span></label>
@@ -101,7 +106,7 @@
                     <option value="2048">2048 MB (2GB)</option>
                     <option value="4096">4096 MB (4GB)</option>
                 </select>
-            </div>
+            </div> -->
 
             <div class="modal-action">
                 <button type="button" onclick="user_modal.close()" class="btn btn-ghost">Cancel</button>
