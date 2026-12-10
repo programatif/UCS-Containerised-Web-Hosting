@@ -1,0 +1,188 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div
+    class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 bg-base-100 p-6 rounded-3xl shadow-sm border border-base-300">
+    <div>
+        <h1 class="text-2xl font-black tracking-tight">Role Management</h1>
+    </div>
+    <div>
+        <button onclick="role_modal.showModal()" class="btn btn-primary rounded-full px-6">
+            <i data-lucide="plus" size="18"></i> Create New Role
+        </button>
+    </div>
+</div>
+
+<div class="card bg-base-100 shadow-xl border border-base-300">
+    <div class="overflow-x-auto">
+        <table class="table table-zebra">
+            <thead>
+                <tr class="text-xs uppercase opacity-60">
+                    <th>Role</th>
+                    <th>Container Limit</th>
+                    <th>Flags</th>
+                    <th>Users</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for role in roles %}
+                <tr>
+                    <td>
+                        <p class="font-bold">{{ role.RoleName }}</p>
+                    </td>
+                    <td class="font-mono text-sm">{{ role.MaxContainers }}</td>
+                    <td class="space-x-1">
+                        {% if role.IsAdmin %}
+                        <span class="badge badge-primary badge-sm">Admin</span>
+                        {% endif %}
+                        {% if role.IsDev %}
+                        <span class="badge badge-secondary badge-sm">Developer</span>
+                        {% endif %}
+                        {% if not role.IsAdmin and not role.IsDev %}
+                        <span class="opacity-50 text-xs">Standard</span>
+                        {% endif %}
+                    </td>
+                    <td class="font-mono text-sm">{{ role.Users | length }}</td>
+                    <td class="flex gap-2">
+                        <button
+                            onclick="openEditModal({{ role.ID }}, '{{ role.RoleName | e }}', {{ role.MaxContainers }}, {{ 'true' if role.IsAdmin else 'false' }}, {{ 'true' if role.IsDev else 'false' }})"
+                            class="btn btn-ghost btn-xs text-info">
+                            <i data-lucide="edit-3" size="14"></i>
+                        </button>
+
+                        <button onclick="confirmDelete({{ role.ID }}, '{{ role.RoleName | e }}')"
+                            class="btn btn-ghost btn-xs text-error">
+                            <i data-lucide="trash-2" size="14"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<dialog id="role_modal" class="modal">
+    <div class="modal-box max-w-md">
+        <h3 class="font-black text-lg mb-4">Create New Role</h3>
+        <form action="{{ url_for('admin.create_role') }}" method="POST" class="space-y-4">
+
+            <div class="form-control">
+                <label class="label" for="RoleName"><span class="label-text font-bold">Role Name</span></label>
+                <input type="text" name="RoleName" id="RoleName" class="input input-bordered" placeholder="developer"
+                    required>
+            </div>
+
+            <div class="form-control">
+                <label class="label" for="MaxContainers"><span class="label-text font-bold">Max
+                        Containers</span></label>
+                <input type="number" name="MaxContainers" id="MaxContainers" class="input input-bordered" min="0"
+                    step="1" value="1" required>
+            </div>
+
+            <div class="form-control">
+                <label class="label cursor-pointer justify-start gap-3" for="IsAdmin">
+                    <input type="checkbox" name="IsAdmin" id="IsAdmin" value="true" class="checkbox checkbox-primary">
+                    <span class="label-text font-bold">Admin</span>
+                </label>
+            </div>
+
+            <div class="form-control">
+                <label class="label cursor-pointer justify-start gap-3" for="IsDev">
+                    <input type="checkbox" name="IsDev" id="IsDev" value="true" class="checkbox checkbox-primary">
+                    <span class="label-text font-bold">Developer</span>
+                </label>
+            </div>
+
+            <div class="modal-action">
+                <button type="button" onclick="role_modal.close()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-primary px-8">Create Role</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+<dialog id="edit_role_modal" class="modal">
+    <div class="modal-box max-w-md">
+        <h3 class="font-black text-lg mb-4 text-primary">Edit Role: <span id="edit_display_role_name"></span></h3>
+        <form id="edit_role_form" method="POST" class="space-y-4">
+
+            <div class="form-control">
+                <label class="label" for="edit_role_name"><span class="label-text font-bold">Role Name</span></label>
+                <input type="text" name="RoleName" id="edit_role_name" class="input input-bordered" required>
+            </div>
+
+            <div class="form-control">
+                <label class="label" for="edit_max_containers"><span class="label-text font-bold">Max
+                        Containers</span></label>
+                <input type="number" name="MaxContainers" id="edit_max_containers" class="input input-bordered" min="0"
+                    step="1" required>
+            </div>
+
+            <div class="form-control">
+                <label class="label cursor-pointer justify-start gap-3" for="edit_is_admin">
+                    <input type="checkbox" name="IsAdmin" id="edit_is_admin" value="true"
+                        class="checkbox checkbox-primary">
+                    <span class="label-text font-bold">Admin</span>
+                </label>
+            </div>
+
+            <div class="form-control">
+                <label class="label cursor-pointer justify-start gap-3" for="edit_is_dev">
+                    <input type="checkbox" name="IsDev" id="edit_is_dev" value="true" class="checkbox checkbox-primary">
+                    <span class="label-text font-bold">Developer</span>
+                </label>
+            </div>
+
+            <div class="modal-action">
+                <button type="button" onclick="edit_role_modal.close()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-primary px-8">Save Changes</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+<dialog id="delete_modal" class="modal">
+    <div class="modal-box border-2 border-primary/20">
+        <h3 class="font-black text-lg text-secondary">Confirm Deletion</h3>
+        <p class="py-4">Are you sure you want to delete role <span id="delete_role_label" class="font-bold"></span>?
+            This action cannot be undone.</p>
+
+        <form id="delete_role_form" method="POST">
+            <div class="modal-action">
+                <button type="button" onclick="delete_modal.close()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-error">Delete Permanently</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+<script>
+    function openEditModal(id, roleName, maxContainers, isAdmin, isDev) {
+        document.getElementById('edit_role_form').action = "/admin/roles/edit/" + id;
+        document.getElementById('edit_display_role_name').innerText = roleName;
+        document.getElementById('edit_role_name').value = roleName;
+        document.getElementById('edit_max_containers').value = maxContainers;
+        document.getElementById('edit_is_admin').checked = Boolean(isAdmin);
+        document.getElementById('edit_is_dev').checked = Boolean(isDev);
+        edit_role_modal.showModal();
+    }
+
+    function confirmDelete(id, roleName) {
+        document.getElementById('delete_role_form').action = "/admin/roles/delete/" + id;
+        document.getElementById('delete_role_label').innerText = roleName;
+        delete_modal.showModal();
+    }
+</script>
+
+{% endblock %}
