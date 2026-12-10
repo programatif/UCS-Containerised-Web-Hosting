@@ -1,9 +1,10 @@
 # do not run this
-import app
+from app import app
 from models import DB, user
 
-new_user = user(username="Bob")
-new_user.setpassword("BobIsCool")
+with app.app_context():
+    new_user = user(username="Bob2")
+    new_user.setpassword("123")
 
-DB.session.add(new_user)
-DB.session.commit()
+    DB.session.add(new_user)
+    DB.session.commit()
