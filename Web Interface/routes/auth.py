@@ -62,7 +62,7 @@ def login():
                 
                 # if users password is default, get them to change it
                 if password == default_password:
-                    return redirect(url_for("auth.change_password"))
+                    return redirect(url_for("accounts.change_password"))
                 # if password isn't default, go to dashboard
                 return redirect(url_for("containers.dashboard")) # success, sends logged in user to their dashboard
             else:
