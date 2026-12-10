@@ -1,7 +1,9 @@
 from flask import Flask, render_template, url_for, request, jsonify, redirect, Blueprint, session, sessions
 from database.models import DB, user, role
 from routes.auth import auth_bp
-from routes.containers import dash_bp
+from routes.containers import containers_bp
+from routes.admin import admin_bp
+from config import *
 
 app = Flask(__name__)
 
@@ -10,8 +12,15 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
 DB.init_app(app)
 
 
-app.register_blueprint(auth_bp, url_prefix = "/auth")
-app.register_blueprint(dash_bp, url_prefix = "/dash")
+app.register_blueprint(auth_bp, url_prefix = "/accounts")
+app.register_blueprint(containers_bp, url_prefix = "/containers")
+app.register_blueprint(admin_bp, url_prefix = "/admin")
+
+
+
+@app.route("/")
+def default():
+    return redirect(url_for("containers.dashboard"))
 
 
 

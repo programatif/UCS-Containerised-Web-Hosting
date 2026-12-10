@@ -50,7 +50,7 @@
                             class="btn btn-ghost btn-xs text-success {% if session['user_id'] == user.ID %} disabled {% endif %}">
                             <i data-lucide="rectangle-ellipsis" size="14"></i>
                         </button>
-                        <button onclick="openEditModal({{ user.ID }}, '{{ user.username }}')"
+                        <button onclick="openEditModal({{ user.ID }}, '{{ user.username }}', {{user.role.ID}})"
                             class="btn btn-ghost btn-xs text-info {% if session['user_id'] == user.ID %} disabled {% endif %}">
                             <i data-lucide="edit-3" size="14"></i>
                         </button>
@@ -160,7 +160,7 @@
 <script>
     function openEditModal(id, username, roleID) {
         document.getElementById('edit_user_form').action = "/admin/users/edit/" + id;
-        document.getElementById('edit_username_label').innerText = username;
+        document.getElementById('edit_username_label').value = username;
         document.getElementById('editRole').value = roleID
         edit_user_modal.showModal();
     }
