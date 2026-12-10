@@ -45,15 +45,18 @@
                         </span>
                     </td>
                     <td class="font-mono text-sm">/{{ user.role.MaxContainers}}</td>
-                    <td class="flex gap-2 {% if session['user_id'] == user.ID %} disabled {% endif %}">
-                        <button
-                            onclick="openEditModal({{ user.ID }}, '{{ user.username }}', '{{ user.username or '' }}', {{ user.role.MaxContainers }}, {{ user.max_cpus or user.ID }}, {{ user.max_ram_mb or user.ID }})"
-                            class="btn btn-ghost btn-xs text-info">
+                    <td class="flex gap-2 ">
+                        <button onclick="resetPassword({{ user.ID }})"
+                            class="btn btn-ghost btn-xs text-success {% if session['user_id'] == {{ user.ID }} %} disabled {% endif %}">
+                            <i data-lucide="rectangle-ellipsis" size="14"></i>
+                        </button>
+                        <button onclick="openEditModal({{ user.ID }}, '{{ user.username }}')"
+                            class="btn btn-ghost btn-xs text-info {% if session['user_id'] == user.ID %} disabled {% endif %}">
                             <i data-lucide="edit-3" size="14"></i>
                         </button>
 
                         <button onclick="confirmDelete({{ user.ID }}, '{{ user.username }}')"
-                            class="btn btn-ghost btn-xs text-error">
+                            class="btn btn-ghost btn-xs text-error {% if session['user_id'] == user.ID %} disabled {% endif %}">
                             <i data-lucide="trash-2" size="14"></i>
                         </button>
                     </td>
@@ -76,7 +79,7 @@
 
             <div class="form-control">
                 <label class="label" for="role"><span class="label-text font-bold">Roles</span></label>
-                <select class="select" name="role" id="role">
+                <select class="select select-bordered" name="role" id="role">
                     {% for role in roles %}
                     <option value="{{ role.ID }}">{{ role.RoleName }}</option>
                     {% endfor %}
@@ -105,36 +108,11 @@
             </div>
 
             <div class="form-control">
-                <label class="label">
-                    <span class="label-text font-bold">New Password</span>
-                    <span class="label-text-alt opacity-50">Leave blank to keep current</span>
-                </label>
-                <input type="password" name="password" class="input input-bordered" placeholder="••••••••">
-            </div>
-
-            <div class="divider text-xs opacity-40 uppercase">Update Quotas</div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <div class="form-control">
-                    <label class="label"><span class="label-text">Max Containers</span></label>
-                    <input type="number" name="max_containers" id="edit_max_containers" class="input input-bordered"
-                        required>
-                </div>
-                <div class="form-control" style="display: none;">
-                    <label class="label"><span class="label-text">Max CPUs</span></label>
-                    <input type="number" step="0.1" name="max_cpus" id="edit_max_cpus" class="input input-bordered"
-                        required>
-                </div>
-            </div>
-
-            <div class="form-control" style="display: none;">
-                <label class="label"><span class="label-text">Max RAM (MB)</span></label>
-                <select name="max_ram_mb" id="edit_max_ram" class="select select-bordered w-full">
-                    <option value="256">256 MB</option>
-                    <option value="512">512 MB</option>
-                    <option value="1024">1024 MB (1GB)</option>
-                    <option value="2048">2048 MB (2GB)</option>
-                    <option value="4096">4096 MB (4GB)</option>
+                <label class="label" for="role"><span class="label-text font-bold">Roles</span></label>
+                <select class="select select-bordered" name="role" id="editRole">
+                    {% for role in roles %}
+                    <option value="{{ role.ID }}">{{ role.RoleName }}</option>
+                    {% endfor %}
                 </select>
             </div>
 
@@ -150,17 +128,10 @@
 <dialog id="delete_modal" class="modal">
     <div class="modal-box border-2 border-error/20">
         <h3 class="font-black text-lg text-error">Confirm Deletion</h3>
-        <p class="py-4">Are you sure you want to delete <span id="delete_username_label" class="font-bold"></span>? This action cannot be undone.</p>
-        
-        <form id="delete_user_form" method="POST">
-            <div class="form-control bg-error/5 p-4 rounded-xl border border-error/10 mb-4">
-                <label class="label cursor-pointer justify-start gap-3">
-                    <input type="checkbox" name="delete_containers" value="true" class="checkbox checkbox-error" />
-                    <span class="label-text font-bold text-error">Delete all associated containers & stacks</span>
-                </label>
-                <p class="text-[10px] opacity-60 ml-9 leading-tight">If unchecked, services will remain running but orphaned from any user account. They can still be managed via an admin account</p>
-            </div>
+        <p class="py-4">Are you sure you want to delete <span id="delete_username_label" class="font-bold"></span>? This
+            action cannot be undone. All associated containers will be destroyed.</p>
 
+        <form id="delete_user_form" method="POST">
             <div class="modal-action">
                 <button type="button" onclick="delete_modal.close()" class="btn btn-ghost">Cancel</button>
                 <button type="submit" class="btn btn-error">Delete Permanently</button>
@@ -169,32 +140,45 @@
     </div>
 </dialog>
 
+<dialog id="reset_password_modal" class="modal">
+    <div class="modal-box border-2 border-primary/20">
+        <h3 class="font-black text-lg text-primary">Confirm Password Reset</h3>
+        <p class="py-4">Are you sure you want to reset password for <span id="confirm_reset_password_label"
+                class="font-bold"></span>? This
+            action cannot be undone. The user will need to reset their password on next login. Their new password is: {{
+            default_password }}</p>
+
+        <form id="reset_password_form" method="POST">
+            <div class="modal-action">
+                <button type="button" onclick="reset_password_modal.close()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-primary">Reset Password</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
 <script>
-    function openEditModal(id, username) {
-        document.getElementById('edit_user_form').action = "/admin/users/update/" + id;
-        document.getElementById('edit_username_label').innerText = username;
-        edit_user_modal.showModal();
+    function openEditModal(id, username, roleID) {
+        document.getElementById('edit_user_form').action = {{ url_for("admin.edit_user") }
+    } + id;
+    document.getElementById('edit_username_label').innerText = username;
+    document.getElementById('editRole').value = roleID
+    edit_user_modal.showModal();
     }
 
     function confirmDelete(id, username) {
-        document.getElementById('delete_user_form').action = "/admin/users/delete/" + id;
-        document.getElementById('delete_username_label').innerText = username;
-        delete_modal.showModal();
+        document.getElementById('delete_user_form').action = {{ url_for('admin.delete_user') }
+    } + id;
+    document.getElementById('delete_username_label').innerText = username;
+    delete_modal.showModal();
     }
 
-    // function openEditModal(id, username, fullName, containers, cpus, ram) {
-    //     // Set form action URL dynamically
-    //     document.getElementById('edit_user_form').action = "/admin/users/update/" + id;
-
-    //     // Fill fields
-    //     document.getElementById('edit_display_username').innerText = username;
-    //     document.getElementById('edit_username').value = username;
-    //     document.getElementById('edit_max_containers').value = containers;
-    //     document.getElementById('edit_max_cpus').value = cpus;
-    //     document.getElementById('edit_max_ram').value = ram;
-
-    //     edit_user_modal.showModal();
-    // }
+    function resetPassword(id, username) {
+        document.getElementById("reset_password_form").action = {{ url_for('admin.reset_password') }
+    } + id;
+    document.getElementById("confirm_reset_password_label").innerText = username;
+    reset_password_modal.showModal()
+    }
 </script>
 
 {% endblock %}
