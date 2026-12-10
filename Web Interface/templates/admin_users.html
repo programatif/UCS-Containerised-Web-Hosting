@@ -159,25 +159,22 @@
 
 <script>
     function openEditModal(id, username, roleID) {
-        document.getElementById('edit_user_form').action = {{ url_for("admin.edit_user") }
-    } + id;
-    document.getElementById('edit_username_label').innerText = username;
-    document.getElementById('editRole').value = roleID
-    edit_user_modal.showModal();
+        document.getElementById('edit_user_form').action = "/admin/users/edit/" + id;
+        document.getElementById('edit_username_label').innerText = username;
+        document.getElementById('editRole').value = roleID
+        edit_user_modal.showModal();
     }
 
     function confirmDelete(id, username) {
-        document.getElementById('delete_user_form').action = {{ url_for('admin.delete_user') }
-    } + id;
-    document.getElementById('delete_username_label').innerText = username;
-    delete_modal.showModal();
+        document.getElementById('delete_user_form').action = "/admin/users/delete/" + id;
+        document.getElementById('delete_username_label').innerText = username;
+        delete_modal.showModal();
     }
 
     function resetPassword(id, username) {
-        document.getElementById("reset_password_form").action = {{ url_for('admin.reset_password') }
-    } + id;
-    document.getElementById("confirm_reset_password_label").innerText = username;
-    reset_password_modal.showModal()
+        document.getElementById("reset_password_form").action = "/admin/users/reset/" + id;
+        document.getElementById("confirm_reset_password_label").innerText = username;
+        reset_password_modal.showModal()
     }
 </script>
 
