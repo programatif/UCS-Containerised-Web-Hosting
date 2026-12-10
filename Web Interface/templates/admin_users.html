@@ -36,24 +36,23 @@
                             </div>
                             <div>
                                 <div class="font-bold">{{ user.username }}</div>
-                                <div class="text-xs opacity-50">{{ user.full_name or 'No Name Set' }}</div>
                             </div>
                         </div>
                     </td>
                     <td>
-                        <span class="badge {{ 'badge-secondary' if user.role == 'admin' else 'badge-ghost' }} badge-sm">
-                            {{ user.role }}
+                        <span class="badge {{ 'badge-secondary' if user.role.IsAdmin else 'badge-ghost' }} badge-sm">
+                            {{ user.role.RoleName }}
                         </span>
                     </td>
-                    <td class="font-mono text-sm">{{ user.max_containers }}</td>
+                    <td class="font-mono text-sm">{{ user.role.MaxConainers}}</td>
                     <td class="flex gap-2">
                         <button
-                            onclick="openEditModal({{ user.id }}, '{{ user.username }}', '{{ user.full_name or '' }}', {{ user.max_containers }}, {{ user.max_cpus }}, {{ user.max_ram_mb }})"
+                            onclick="openEditModal({{ user.ID }}, '{{ user.username }}', '{{ user.username or '' }}', {{ user.role.MaxContainers }}, {{ user.max_cpus || user.ID }}, {{ user.max_ram_mb || user.ID }})"
                             class="btn btn-ghost btn-xs text-info">
                             <i data-lucide="edit-3" size="14"></i>
                         </button>
 
-                        <button onclick="confirmDelete({{ user.id }}, '{{ user.username }}')"
+                        <button onclick="confirmDelete({{ user.ID }}, '{{ user.username }}')"
                             class="btn btn-ghost btn-xs text-error">
                             <i data-lucide="trash-2" size="14"></i>
                         </button>
@@ -68,7 +67,7 @@
 <dialog id="user_modal" class="modal">
     <div class="modal-box max-w-md">
         <h3 class="font-black text-lg mb-4">Create New User</h3>
-        <form action="{{ url_for('create_user') }}" method="POST" class="space-y-4">
+        <form action="{{ url_for('admin.create_user') }}" method="POST" class="space-y-4">
 
             <div class="form-control">
                 <label class="label"><span class="label-text font-bold">Username</span></label>
