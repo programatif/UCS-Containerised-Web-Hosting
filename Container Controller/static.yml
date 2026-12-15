@@ -1,0 +1,10 @@
+# Stack folder needs: index.html
+
+services:
+  app:
+    image: nginx:1.27-alpine
+    volumes:
+      - ${DATA_PATH}:/usr/share/nginx/html:ro
+    deploy:
+      labels:
+        - traefik.http.services.${STACK_NAME}.loadbalancer.server.port=80
