@@ -4,6 +4,7 @@ from routes.auth import login_required
 from config import *
 import requests
 
+from datetime import datetime
 from zoneinfo import ZoneInfo # ensures datetime is correct even if server time is not
 tz = ZoneInfo("Europe/London")
 
@@ -53,7 +54,7 @@ def container_create():
         result = requests.post(f"{containerdomain}/stacks", headers=APIheader, json={"template":template_name, "stack_name":stack_name})
         responsecode = result.status_code
         response = result.json()
-        match responsecode:
+        match str(responsecode):
             case "201": # Success
                 domain = response.get("domain")
                 newcontainer = container(
@@ -68,9 +69,16 @@ def container_create():
                 
                 flash(f"The {template_name} container '{stack_name}' was created successfully!", "success")
                 return redirect(url_for("containers.dashboard"))
+            case "404": # server not found
+                flash("The server was not found, it may be offline for maintenance. Try again later or contact a system admin.", "error")
+                return redirect(url_for("containers.container_create"))
+            case "408": # no server response
+                flash("The server did not respond in time.", "error")
+                return redirect(url_for("containers.container_create"))
             case "409": # Name already exists
                 flash("A stack with this name already exists.", "error")
                 return redirect(url_for("containers.container_create"))
+                
             case _:
                 flash("An unknown issue occured.", "error")
                 return redirect(url_for("containers.container_create"))
