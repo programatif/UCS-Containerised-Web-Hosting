@@ -26,7 +26,17 @@
                 {% for log in logs %}
                 <tr>
                     <th>{{log.ID}}</th>
-                    <th>{{log.Severity}}</th>
+                    <th>
+                        {% elif log.Severity == "Low" %}
+                        ❔
+                        {% elif log.Severity == "Medium" %}
+                        ⚠️
+                        {% elif log.Severity == "High"}
+                        ‼️
+                        {% else %}
+                        ✅
+                        {% endif %}
+                    </th>
                     <th>{{log.User or " - "}}</th>
                     <th>{{log.DateTime}}</th>
                     <th>{{log.Category}}</th>
