@@ -1,0 +1,30 @@
+# The part every template shares. app.py deploys this file together with the
+# chosen template, and Docker merges the two. app.py also sets the ${...} values.
+
+services:
+  app:
+    networks:
+      - traefik-public
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager   # the site's files live on the manager VM
+      resources:
+        limits:
+          cpus: "${MAX_CPUS}"
+          memory: ${MAX_RAM}
+      restart_policy:
+        condition: on-failure
+      # Keep the labels as a list. Docker fills ${...} in values only, not in
+      # map keys, and each stack needs its own router name.
+      labels:
+        - owner.account=${ACCOUNT_ID}
+        - traefik.enable=true
+        - traefik.swarm.network=traefik-public
+        - traefik.http.routers.${STACK_NAME}.rule=Host(`${DOMAIN_NAME}`)
+        - traefik.http.routers.${STACK_NAME}.entrypoints=web
+
+networks:
+  traefik-public:
+    external: true

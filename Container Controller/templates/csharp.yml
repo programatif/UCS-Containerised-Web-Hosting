@@ -1,0 +1,15 @@
+# Stack folder needs: the output of "dotnet publish -c Release -o out".
+# The main DLL must have the name app.dll.
+
+services:
+  app:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    working_dir: /app
+    command: ["dotnet", "app.dll"]
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+    volumes:
+      - ${DATA_PATH}:/app
+    deploy:
+      labels:
+        - traefik.http.services.${STACK_NAME}.loadbalancer.server.port=8080
