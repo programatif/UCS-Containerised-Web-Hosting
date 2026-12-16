@@ -19,7 +19,8 @@ def login_required(func):
     def inner(*args, **kwargs):
         calledfrom = func.__name__
         # Check if session exists for user
-        if not (session.get('user_id', None)):
+        checkuser = user.query.filter_by(ID = session.get('user_id')).first()
+        if (not (session.get('user_id', None))) or (checkuser):
             NewLog = log("Low", f"{calledfrom}", f"Attempt to access a restricted endpoint from a user that is not logged in")
             DB.session.add(NewLog)
             DB.session.commit()
@@ -28,7 +29,6 @@ def login_required(func):
             return redirect(url_for("accounts.login"))
         
         # Validates session against database
-        checkuser = user.query.filter_by(ID = session['user_id']).first()
         if (session.get('user_id') != checkuser.ID) or (session['user_name'] != checkuser.username) or (session['user_role'] != checkuser.roleID):
             NewLog = log("Medium", f"{calledfrom}", f"Attempt to access a restricted endpoint from a user with invalid auth cookies. User: '{session.get('user_name', '?')}' | Role: '{session.get('user_role_name', '?')}'")
             DB.session.add(NewLog)
