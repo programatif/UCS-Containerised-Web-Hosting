@@ -27,11 +27,11 @@
                 <tr>
                     <th>{{log.ID}}</th>
                     <th>
-                        {% else if log.Severity == "Low" %}
+                        {% if log.Severity == "Low" %}
                         ❔
-                        {% else if log.Severity == "Medium" %}
+                        {% elif log.Severity == "Medium" %}
                         ⚠️
-                        {% else if log.Severity == "High"}
+                        {% elif log.Severity == "High"}
                         ‼️
                         {% else %}
                         ✅
