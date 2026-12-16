@@ -28,6 +28,7 @@
                 {% if session["user_role_admin"] %}
                 <a href="{{ url_for('admin.view_users') }}" class="btn btn-ghost btn-sm">Manage Users</a>
                 <a href="{{ url_for('admin.view_roles') }}" class="btn btn-ghost btn-sm">Manage Roles</a>
+                <a href="{{ url_for('admin.view_logs') }}" class="btn btn-ghost btn-sm">View Logs</a>
                 {% endif %}
 
             </div>

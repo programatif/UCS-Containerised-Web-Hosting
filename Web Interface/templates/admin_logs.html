@@ -9,30 +9,33 @@
     </div>
 </div>
 
-<div class="overflow-x-auto">
-    <table class="table table-zebra">
-        <!-- head -->
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Username</th>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Description</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for log in logs %}
-            <tr>
-                <th>{{log.ID}}</th>
-                <th>{{log.User or "N/A"}}</th>
-                <th>{{log.DateTime}}</th>
-                <th>{{log.Category}}</th>
-                <th>{{log.Description}}</th>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="card bg-base-100 shadow-xl border border-base-300">
+    <div class="overflow-x-auto">
+        <table class="table table-zebra">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Severity</th>
+                    <th>Username</th>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <th>{{log.ID}}</th>
+                    <th>{{log.Severity}}</th>
+                    <th>{{log.User or " - "}}</th>
+                    <th>{{log.DateTime}}</th>
+                    <th>{{log.Category}}</th>
+                    <th>{{log.Description}}</th>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% endblock %}
