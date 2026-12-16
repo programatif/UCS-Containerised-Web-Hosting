@@ -27,6 +27,7 @@ class user(DB.Model):
     username = DB.Column(DB.String(namemaxlength), unique = True, nullable = False)
     passwordhash = DB.Column(DB.String, nullable = False)
     roleID = DB.Column(DB.Integer, DB.ForeignKey('role.ID'))
+    containers = DB.relationship('container', backref='user')
     
     
     def setpassword(self, password):
@@ -41,7 +42,7 @@ class user(DB.Model):
 
 class container(DB.Model):
     ID = DB.Column(DB.Integer, primary_key = True)
-    UserID = DB.relationship('user', backref='container')
+    UserID = DB.Column(DB.Integer, DB.ForeignKey('user.ID'))
     Name = DB.Column(DB.String, nullable = False)
     StackType = DB.Column(DB.String, nullable = False)
     Domain = DB.Column(DB.String, nullable = False)
