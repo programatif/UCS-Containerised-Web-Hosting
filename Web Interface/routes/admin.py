@@ -1,5 +1,5 @@
 from flask import Flask, render_template, url_for, request, jsonify, redirect, Blueprint, session, sessions, flash
-from database.models import DB, user, role
+from database.models import DB, user, role, log
 from routes.auth import login_required, admin_required
 from config import *
 
@@ -22,11 +22,14 @@ def view_users():
 @admin_required
 def create_user():
     try:
-        name_input = request.form.get("username")
-        role_input = request.form.get("role")
+        name_input:str = request.form.get("username")
+        role_input:int = request.form.get("role")
         
         if name_input.strip() == '' or name_input == None:
             flash("Username input was blank, idiot", 'error')
+            return redirect(url_for("admin.view_users"))
+        if len(name_input) > namemaxlength:
+            flash(f"Username was too long, must be under {namemaxlength} characters", 'error')
             return redirect(url_for("admin.view_users"))
         
         new_user = user(username = name_input, roleID = role_input)
@@ -87,7 +90,9 @@ def delete_user(id):
         flash(str(e), 'error')
     return redirect(url_for("admin.view_users"))
 
+
 # roles
+
 
 @admin_bp.route("/roles")
 @admin_required
@@ -155,3 +160,13 @@ def delete_role(id):
     except Exception as e:
         flash(str(e), 'error')
     return redirect(url_for("admin.view_roles"))
+
+
+# logs
+
+
+@admin_bp.route("/logs")
+@admin_required
+def view_logs():
+    all_logs = log.query.all()
+    return render_template("admin_logs.html", logs = all_logs)

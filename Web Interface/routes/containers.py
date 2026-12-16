@@ -2,6 +2,7 @@ from flask import Flask, render_template, url_for, request, jsonify, redirect, B
 from database.models import DB, user
 from routes.auth import login_required
 from config import *
+import requests
 
 
 
@@ -29,4 +30,5 @@ def container_log(id: int):
 @login_required
 def container_create():
     if request.method == "GET":
-        return render_template("deploy.html")
+        templates = requests.get(f"{containerdomain}/templates", headers={"X-API-Key": APIkey})
+        return render_template("deploy.html", templates = templates)
