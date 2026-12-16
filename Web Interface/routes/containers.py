@@ -60,7 +60,7 @@ def container_create():
                 newcontainer = container(
                 UserID = session['user_id'], Name = stack_name,
                 StackType = template_name,
-                domain = domain,
+                Domain = domain,
                 DateCreated = datetime.now(tz),
                 DateLastUpdated = datetime.now(tz))
                 
