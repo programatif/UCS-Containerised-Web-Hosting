@@ -20,7 +20,7 @@ def login_required(func):
         calledfrom = func.__name__
         # Check if session exists for user
         checkuser = user.query.filter_by(ID = session.get('user_id')).first()
-        if (not (session.get('user_id', None))) or (checkuser):
+        if not ((session.get('user_id', None)) or (checkuser)):
             NewLog = log("Low", f"{calledfrom}", f"Attempt to access a restricted endpoint from a user that is not logged in")
             DB.session.add(NewLog)
             DB.session.commit()
