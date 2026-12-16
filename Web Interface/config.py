@@ -9,3 +9,4 @@ namemaxlength = 32
 # The URL address for the container controller APIs
 containerdomain = "https://test-backend.flyingemu.work"
 APIkey = "12345678901234567890"
+APIheader = {"X-API-Key": APIkey, "Content-Type": "application/json"}

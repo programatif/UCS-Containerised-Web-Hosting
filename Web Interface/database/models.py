@@ -24,7 +24,7 @@ class role(DB.Model):
 
 class user(DB.Model):
     ID = DB.Column(DB.Integer, primary_key = True)
-    username = DB.Column(DB.String(16), unique = True, nullable = False)
+    username = DB.Column(DB.String(namemaxlength), unique = True, nullable = False)
     passwordhash = DB.Column(DB.String, nullable = False)
     roleID = DB.Column(DB.Integer, DB.ForeignKey('role.ID'))
     
@@ -36,7 +36,21 @@ class user(DB.Model):
         return check_password_hash(pwhash = self.passwordhash, password = password)
 
 
+# containers
 
+
+class container(DB.Model):
+    ID = DB.Column(DB.Integer, primary_key = True)
+    UserID = DB.relationship('user', backref='container')
+    Name = DB.Column(DB.String, nullable = False)
+    StackType = DB.Column(DB.String, nullable = False)
+    Domain = DB.Column(DB.String, nullable = False)
+    DateCreated = DB.Column(DB.DateTime, nullable = False)
+    DateLastUpdated = DB.Column(DB.DateTime, nullable = False)
+    
+
+
+# logs
 
 
 class log(DB.Model):

@@ -1,8 +1,11 @@
 from flask import Flask, render_template, url_for, request, jsonify, redirect, Blueprint, session, sessions, flash
-from database.models import DB, user
+from database.models import DB, user, log, container
 from routes.auth import login_required
 from config import *
 import requests
+
+from zoneinfo import ZoneInfo # ensures datetime is correct even if server time is not
+tz = ZoneInfo("Europe/London")
 
 
 
@@ -30,5 +33,44 @@ def container_log(id: int):
 @login_required
 def container_create():
     if request.method == "GET":
-        templates = requests.get(f"{containerdomain}/templates", headers={"X-API-Key": APIkey})
-        return render_template("deploy.html", templates = templates)
+        curr = container.query.filter_by(UserID = session['user_id']).count()
+        max = session['user_role_maxContainers']
+        if curr >= max:
+            flash("You have too many containers and cannot create anymore. Consider deleting one you hoarder.", "error")
+            return redirect(url_for("containers.dashboard"))
+        templates = requests.get(f"{containerdomain}/templates", headers=APIheader).json()
+        return render_template("deploy.html", templates = templates.get("templates"))
+    
+    if request.method == "POST":
+        curr = container.query.filter_by(UserID = session['user_id']).count()
+        max = session['user_role_maxContainers']
+        if curr >= max:
+            flash("You have too many containers and cannot create anymore. Consider deleting one you hoarder.", "error")
+            return redirect(url_for("containers.container_create"))
+        
+        stack_name = request.form.get("stack_name")
+        template_name = request.form.get("template")
+        result = requests.post(f"{containerdomain}/stacks", headers=APIheader, json={"template":template_name, "stack_name":stack_name})
+        responsecode = result.status_code
+        response = result.json()
+        match responsecode:
+            case "201": # Success
+                domain = response.get("domain")
+                newcontainer = container(
+                UserID = session['user_id'], Name = stack_name,
+                stack_type = template_name,
+                domain = domain,
+                DateCreated = DateTime.now(tz),
+                DateLastUpdated = DateTime.now(tz))
+                
+                DB.session.add(newcontainer)
+                DB.session.commit()
+                
+                flash(f"The {template_name} container '{stack_name}' was created successfully!", "success")
+                return redirect(url_for("containers.dashboard"))
+            case "409": # Name already exists
+                flash("A stack with this name already exists.", "error")
+                return redirect(url_for("containers.container_create"))
+            case _:
+                flash("An unknown issue occured.", "error")
+                return redirect(url_for("containers.container_create"))
