@@ -18,7 +18,8 @@ current_user["is_authenticated"] = True
 @login_required
 def dashboard():
     current_user['username'] = session['user_name']
-    return render_template("dashboard.html", current_user = current_user)
+    containers = container.query.filter_by(UserID = session['user_id']).all()
+    return render_template("dashboard.html", current_user = current_user, containers = containers)
 
 @containers_bp.route("/<id>/files")
 @login_required
