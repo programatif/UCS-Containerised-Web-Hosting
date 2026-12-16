@@ -59,10 +59,10 @@ def container_create():
                 domain = response.get("domain")
                 newcontainer = container(
                 UserID = session['user_id'], Name = stack_name,
-                stack_type = template_name,
+                StackType = template_name,
                 domain = domain,
-                DateCreated = DateTime.now(tz),
-                DateLastUpdated = DateTime.now(tz))
+                DateCreated = datetime.now(tz),
+                DateLastUpdated = datetime.now(tz))
                 
                 DB.session.add(newcontainer)
                 DB.session.commit()
