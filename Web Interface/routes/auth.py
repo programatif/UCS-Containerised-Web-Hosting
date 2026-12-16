@@ -29,7 +29,7 @@ def login_required(func):
         
         # Validates session against database
         checkuser = user.query.filter_by(ID = session['user_id']).first()
-        if (session['user_id'] != checkuser.ID) or (session['user_name'] != checkuser.username) or (session['user_role'] != checkuser.roleID):
+        if (session.get('user_id') != checkuser.ID) or (session['user_name'] != checkuser.username) or (session['user_role'] != checkuser.roleID):
             NewLog = log("Medium", f"{calledfrom}", f"Attempt to access a restricted endpoint from a user with invalid auth cookies. User: '{session.get('user_name', '?')}' | Role: '{session.get('user_role_name', '?')}'")
             DB.session.add(NewLog)
             DB.session.commit()
