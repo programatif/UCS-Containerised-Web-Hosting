@@ -1,0 +1,19 @@
+services:
+  controller:
+    build: .
+    image: ucs-controller:1.0
+    restart: unless-stopped
+    ports:
+      # Bind to localhost only. The controller has root access to the VM
+      # through docker.sock, so it must not be reachable from the internet.
+      - "127.0.0.1:5000:5000"
+    environment:
+      - CONTROLLER_API_KEY=${CONTROLLER_API_KEY:?Set CONTROLLER_API_KEY (16+ characters) in your shell first}
+      - DATA_ROOT=/var/lib/docker-stacks
+      # the domanin used as the default
+      - DEFAULT_DOMAIN=${DEFAULT_DOMAIN:-example.com}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Same path on both sides: Swarm reads this path on the VM.
+      - /var/lib/docker-stacks:/var/lib/docker-stacks
+      - ./templates:/app/templates:ro
